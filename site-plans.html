@@ -109,6 +109,7 @@ body { overflow:hidden; height:100vh; }
 .tool[aria-pressed="true"]{ border-color:var(--text); background:var(--bg-alt); font-weight:600; }
 .zoom{ display:flex; align-items:center; gap:6px; }
 .zoom button{ width:30px; height:30px; border:1.5px solid var(--border); border-radius:8px; background:var(--bg); cursor:pointer; }
+.zoom .undo{ margin-left:auto; display:grid; place-items:center; color:var(--text-2); }
 .zoom span{ font-family:var(--mono); font-size:12px; min-width:30px; text-align:center; }
 .check{ display:flex; gap:7px; align-items:center; font-size:12.5px; color:var(--text-3); }
 .viewport{ position:relative; overflow:auto; border-radius:var(--radius); border:1px solid var(--border); background:#111; height:calc(100vh - 250px); min-height:320px; }
@@ -250,7 +251,7 @@ body { overflow:hidden; height:100vh; }
                 <button class="tool" data-tool="erase" aria-pressed="false">Erase</button>
                 <button class="tool" data-tool="lot" aria-pressed="false">Lot line</button>
               </div>
-              <div class="zoom"><button id="zOut" aria-label="Zoom out">−</button><span id="zLvl">1×</span><button id="zIn" aria-label="Zoom in">+</button></div>
+              <div class="zoom"><button id="zOut" aria-label="Zoom out">−</button><span id="zLvl">1×</span><button id="zIn" aria-label="Zoom in">+</button><button id="undo" class="undo" title="Undo (⌘Z)" aria-label="Undo"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button></div>
               <label class="check"><input type="checkbox" id="snap" checked> Snap edges square</label>
               <p class="sp-hint" style="margin:0"><b>Draw</b>: tap corners, tap the first again to close. Tap an outline to add a corner; drag a corner or a wall to move it. <b>Erase</b>: tap a shape. Blank inside the lot = landscape.</p>
               <button class="btn btn-sm" id="restart">Start over from the first draft</button>
@@ -293,7 +294,6 @@ body { overflow:hidden; height:100vh; }
               </div>
               <textarea id="note" placeholder="Notes for this drawing (optional)" style="width:100%;box-sizing:border-box;margin-top:8px;border:1px solid var(--border);border-radius:var(--radius);padding:8px;font:inherit;min-height:44px"></textarea>
               <div class="ed-bar">
-                <button class="btn" id="undo">Undo</button>
                 <span class="ed-status" id="status"></span>
                 <span class="sp-hint" id="saved" style="margin:0"></span>
                 <button class="btn btn-primary" id="send" disabled>Make the PDF</button>
@@ -1002,7 +1002,9 @@ $('penUndo').onclick = ()=>{ pen.pop(); ghost=null; updPen(); drawVec(); };
 $('penCancel').onclick = ()=>{ pen = []; ghost=null; updPen(); drawVec(); };
 $('penDone').onclick = closePen;
 addEventListener('keydown', e=>{
-  if($('vEdit').hidden || tool!=='draw' || e.target.closest('textarea,input,select')) return;
+  if($('vEdit').hidden || e.target.closest('textarea,input,select')) return;
+  if((e.metaKey || e.ctrlKey) && !e.shiftKey && e.key.toLowerCase()==='z'){ e.preventDefault(); $('undo').click(); return; }
+  if(tool!=='draw') return;
   if(e.key==='Escape'){ $('penCancel').click(); } else if(e.key==='Enter'){ closePen(); }
   else if(e.key==='Backspace' && pen.length){ e.preventDefault(); $('penUndo').click(); }
 });
