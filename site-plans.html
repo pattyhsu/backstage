@@ -97,8 +97,8 @@ body { overflow:hidden; height:100vh; }
 .sp-areas b{ font-family:var(--mono); font-weight:500; text-align:right; }
 .sp-pre{ white-space:pre-wrap; font-family:var(--mono); font-size:12px; background:var(--bg-inset); padding:10px; border-radius:var(--radius); max-height:260px; overflow:auto; }
 /* editor: one left panel (tools, what you're drawing, what to do now, notes, Make the PDF) | photo | live plan */
-.ed{ display:grid; grid-template-columns:240px auto; gap:16px; align-items:start; justify-content:start; }
-.ed.has-plan{ grid-template-columns:240px auto minmax(0,1fr); }
+.ed{ display:grid; grid-template-columns:320px auto; gap:16px; align-items:start; justify-content:start; }
+.ed.has-plan{ grid-template-columns:320px auto minmax(0,1fr); }
 .ed-rail{ display:flex; flex-direction:column; gap:12px; border:1px solid var(--border); border-radius:var(--radius); background:var(--bg); padding:10px; box-sizing:border-box; overflow-y:auto; }
 .rail-top, .rail-bot{ display:flex; flex-direction:column; gap:10px; }
 .rail-bot{ flex:1 0 auto; }
@@ -815,7 +815,8 @@ function drawPlan(){
   for(const p of state.polys) if(built(p.kind)) h += edges(at(p), false);
   bldgList().forEach((i, n)=>{ const p = state.polys[i], c = centroid(at(p));
     h += `<text x="${c[0]}" y="${c[1]}" dy="${fs*.35}" text-anchor="middle" font-family="DM Sans, Arial, sans-serif" font-size="${fs*.95}" fill="${ink}" stroke="var(--bg)" stroke-width="${fs*.3}" paint-order="stroke">${esc((p.label || (n ? 'Accessory structure' : 'SFD')).toUpperCase())}</text>`; });
-  for(const p of state.polys) if(p.kind==='pool' && p.pts.length > 2){ const c = centroid(p.pts);
+  const pools = state.polys.filter(p=>p.kind==='pool' && p.pts.length > 2).sort((a,b)=>polyArea(b.pts)-polyArea(a.pts));
+  if(pools.length){ const c = centroid(at(pools[0]));   // one label, on the biggest piece (a spa beside it needs no second one)
     h += `<text x="${c[0]}" y="${c[1]}" dy="${fs*.35}" text-anchor="middle" font-family="DM Sans, Arial, sans-serif" font-size="${fs*.95}" fill="${ink}" stroke="var(--bg)" stroke-width="${fs*.3}" paint-order="stroke">POOL</text>`; }
   svg.innerHTML = h;
   const sf = pts => polyArea(pts)/(meta.px_per_ft**2), sum = kd => state.polys.filter(p=>p.kind===kd).reduce((t,p)=>t+sf(p.pts), 0);
