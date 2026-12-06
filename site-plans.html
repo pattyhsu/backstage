@@ -839,18 +839,23 @@ function drawPlan(){
 
 const ZOOMS = [1, 1.5, 2, 3, 4];
 function setZoom(z){
-  zoom = z; const vp = $('viewport');
-  if(matchMedia('(min-width: 821px)').matches){            // the photo box hugs the photo; the plan takes what's left
+  const vp = $('viewport');
+  // keep the spot in the middle of the box in the middle after zooming
+  const cx = vp.scrollWidth > vp.clientWidth ? (vp.scrollLeft + vp.clientWidth / 2) / vp.scrollWidth : 0.5;
+  const cy = vp.scrollHeight > vp.clientHeight ? (vp.scrollTop + vp.clientHeight / 2) / vp.scrollHeight : 0.5;
+  zoom = z;
+  if(matchMedia('(min-width: 821px)').matches){            // the photo box hugs the photo at every zoom; the plan takes what's left
     const h = Math.max(320, innerHeight - vp.getBoundingClientRect().top - 28);   // down to the window's bottom
     vp.style.height = h + 'px'; const rail = document.querySelector('.ed-rail'); rail.style.height = h + 'px';
     const ed = document.querySelector('.ed'), avail = ed.clientWidth - rail.offsetWidth - 16;
-    const pw = Math.max(240, Math.min(avail, z > 1 ? avail : Math.round(vp.clientHeight * W / H) + 2));
+    const pw = Math.max(240, Math.min(avail, Math.round((h - 2) * W / H) + 2));
     vp.style.width = pw + 'px';
-    const spare = avail - pw - 16, plan = z === 1 && spare >= 240;   // room left over: show the plan beside the controls
+    const spare = avail - pw - 16, plan = spare >= 240;   // room left over: show the plan beside the photo
     ed.classList.toggle('has-plan', plan); $('planBox').hidden = !plan; $('planBox').style.height = h + 'px';
   } else { vp.style.width = ''; vp.style.height = ''; document.querySelector('.ed-rail').style.height = ''; document.querySelector('.ed').classList.remove('has-plan'); $('planBox').hidden = true; }
-  const fitW = Math.min(vp.clientWidth, vp.clientHeight * W / H);
+  const fitW = Math.min(vp.offsetWidth - 2, (vp.offsetHeight - 2) * W / H);   // inside the 1px border, scrollbars or not
   $('stage').style.width = (fitW*z)+'px';
+  vp.scrollLeft = cx * vp.scrollWidth - vp.clientWidth / 2; vp.scrollTop = cy * vp.scrollHeight - vp.clientHeight / 2;
   $('zLvl').textContent = z+'×'; drawVec();
 }
 $('zIn').onclick = ()=>{ const i=ZOOMS.indexOf(zoom); if(i<ZOOMS.length-1) setZoom(ZOOMS[i+1]); };
