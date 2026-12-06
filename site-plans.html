@@ -52,7 +52,7 @@ body { overflow:hidden; height:100vh; }
 .main-content { flex:1; display:flex; flex-direction:column; min-width:0; overflow:hidden; }
 
 /* === SITE PLANS — local layout === */
-:root{ --house:#2f6bff; --patio:#8fb0ff; --concrete:#e5383b; --landscape:#2fa84f; --sidewalk:#c9ccc4; --curb:#ff9f1c; --lot:#ffd23f; }
+:root{ --house:#2f6bff; --patio:#8fb0ff; --concrete:#e5383b; --landscape:#2fa84f; --sidewalk:#c9ccc4; --curb:#ff9f1c; --pool:#12b5cb; --lot:#ffd23f; }
 .sp-hdr{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; padding:18px 24px 12px; border-bottom:1px solid var(--border); }
 .sp-hdr h1{ font-size:18px; font-weight:600; margin:0; }
 .sp-hdr h1 span{ font-size:13px; font-weight:400; color:var(--text-4); margin-left:8px; }
@@ -244,6 +244,7 @@ body { overflow:hidden; height:100vh; }
                 <button class="sw" data-kind="patio" aria-pressed="false" title="Covered patio"><i class="patio"></i>Patio</button>
                 <button class="sw" data-kind="concrete" aria-pressed="false"><i style="background:var(--concrete)"></i>Concrete</button>
                 <button class="sw" data-kind="landscape" aria-pressed="false"><i style="background:var(--landscape)"></i>Landscape</button>
+                <button class="sw" data-kind="pool" aria-pressed="false" title="Swimming pool / spa"><i style="background:var(--pool)"></i>Pool</button>
                 <button class="sw" data-kind="sidewalk" aria-pressed="false"><i style="background:var(--sidewalk)"></i>Sidewalk</button>
                 <button class="sw" data-kind="curb" aria-pressed="false"><i style="height:4px;border-radius:2px;background:var(--curb)"></i>Curb</button>
               </div>
@@ -475,7 +476,7 @@ async function render(row){
     const a = row.areas || {};
     const n = v => v==null ? '—' : Number(v).toLocaleString();
     $('areas').innerHTML = `<span>House</span><b>${n(a.house)} sf</b><span>Covered patio</span><b>${n(a.patio)} sf</b>
-      <span>Concrete</span><b>${n(a.concrete)} sf</b><span>Landscape</span><b>${n(a.landscape)} sf</b>
+      <span>Concrete</span><b>${n(a.concrete)} sf</b><span>Landscape</span><b>${n(a.landscape)} sf</b>${a.pool ? `<span>Pool</span><b>${n(a.pool)} sf</b>` : ''}
       <span>Lot</span><b>${n(a.lot)} sf</b><span>Lot coverage</span><b>${a.coverage_pct ?? '—'}%</b>`;
     $('stories').value = row.stories || '';
     $('lcImg').src = await signed(row.files && row.files.line_check) || '';
@@ -513,9 +514,9 @@ setInterval(async ()=>{                      // the worker moves things along: f
 
 /* ---------- the editor (the Draw page, saving to Supabase) ---------- */
 const Editor = (()=>{
-const KINDS = {house:'house', patio:'covered patio', concrete:'concrete', landscape:'landscape', sidewalk:'sidewalk', curb:'curb line'};
-const COLORS = {house:[47,107,255], patio:[143,176,255], concrete:[229,56,59], landscape:[47,168,79], sidewalk:[201,204,196]};
-const DRAW_ORDER = ['sidewalk','concrete','landscape','patio','house','curb'];
+const KINDS = {house:'house', patio:'covered patio', concrete:'concrete', landscape:'landscape', pool:'pool', sidewalk:'sidewalk', curb:'curb line'};
+const COLORS = {house:[47,107,255], patio:[143,176,255], concrete:[229,56,59], landscape:[47,168,79], pool:[18,181,203], sidewalk:[201,204,196]};
+const DRAW_ORDER = ['sidewalk','concrete','landscape','pool','patio','house','curb'];
 const isLine = kd => kd==='curb';
 const ALPHA = 128, TAN = Math.tan(8*Math.PI/180);
 const status = (t, cls='') => { const s=$('status'); s.textContent=t; s.className='ed-status '+cls; };
@@ -806,6 +807,7 @@ function drawPlan(){
     if(isLine(p.kind)) h += `<polyline points="${P}" fill="none" stroke="${ink}" stroke-width="${1.6*u}"/>`;
     else if(p.kind==='sidewalk') h += `<polygon points="${P}" fill="${mid}" fill-opacity=".12" stroke="${mid}" stroke-width="${u}"/>`;
     else if(p.kind==='concrete') h += `<polygon points="${P}" fill="${mid}" fill-opacity=".22" stroke="${mid}" stroke-width="${u}"/>`;
+    else if(p.kind==='pool') h += `<polygon points="${P}" fill="${css('pool')}" fill-opacity=".14" stroke="${ink}" stroke-width="${1.4*u}" stroke-linejoin="round"/>`;
     else if(p.kind==='patio') h += `<polygon points="${P}" fill="url(#pHatch)" stroke="${ink}" stroke-width="${1.2*u}" stroke-dasharray="${5*u} ${3*u}"/>`;
     else h += `<polygon points="${P}" fill="${css('bg-alt') || '#eee'}" stroke="${ink}" stroke-width="${2*u}" stroke-linejoin="miter"/>`; }
   h += `<polygon points="${pts2(lotPx())}" fill="none" stroke="${ink}" stroke-width="${1.2*u}" stroke-dasharray="${14*u} ${4*u} ${3*u} ${4*u}"/>`;
@@ -813,11 +815,13 @@ function drawPlan(){
   for(const p of state.polys) if(built(p.kind)) h += edges(at(p), false);
   bldgList().forEach((i, n)=>{ const p = state.polys[i], c = centroid(at(p));
     h += `<text x="${c[0]}" y="${c[1]}" dy="${fs*.35}" text-anchor="middle" font-family="DM Sans, Arial, sans-serif" font-size="${fs*.95}" fill="${ink}" stroke="var(--bg)" stroke-width="${fs*.3}" paint-order="stroke">${esc((p.label || (n ? 'Accessory structure' : 'SFD')).toUpperCase())}</text>`; });
+  for(const p of state.polys) if(p.kind==='pool' && p.pts.length > 2){ const c = centroid(p.pts);
+    h += `<text x="${c[0]}" y="${c[1]}" dy="${fs*.35}" text-anchor="middle" font-family="DM Sans, Arial, sans-serif" font-size="${fs*.95}" fill="${ink}" stroke="var(--bg)" stroke-width="${fs*.3}" paint-order="stroke">POOL</text>`; }
   svg.innerHTML = h;
   const sf = pts => polyArea(pts)/(meta.px_per_ft**2), sum = kd => state.polys.filter(p=>p.kind===kd).reduce((t,p)=>t+sf(p.pts), 0);
-  const lot = sf(lotPx()), house = sum('house'), patio = sum('patio'), n = v => Math.round(v).toLocaleString() + ' sf';
+  const lot = sf(lotPx()), house = sum('house'), patio = sum('patio'), pool = sum('pool'), n = v => Math.round(v).toLocaleString() + ' sf';
   $('planAreas').innerHTML = `<span>Lot</span><b>${n(lot)}</b><span>House / garage</span><b>${n(house)}</b>` +
-    (patio ? `<span>Covered patio</span><b>${n(patio)}</b>` : '') +
+    (patio ? `<span>Covered patio</span><b>${n(patio)}</b>` : '') + (pool ? `<span>Pool</span><b>${n(pool)}</b>` : '') +
     `<span>Coverage</span><b>${lot ? (100*(house+patio)/lot).toFixed(1) : '0'}%</b>`;
   const ew = -L[0], ns = -L[1], dir = (v, pos, neg) => Math.abs(v) < 0.05 ? '' : `${ftIn(Math.abs(v))} ${v > 0 ? pos : neg}`;
   const mv = [dir(ew, 'right', 'left'), dir(ns, 'up', 'down')].filter(Boolean).join(' and ');
