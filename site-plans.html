@@ -683,7 +683,7 @@ function centroid(pts){ let A=0, cx=0, cy=0; for(let i=0;i<pts.length;i++){ cons
 let bldgSig = '';
 function renderBldgs(){
   const L = bldgList(), box = $('bldgPanel');
-  box.hidden = !L.length;
+  box.hidden = L.length < 2;                                 // only worth naming once there's a second building
   const sf = i => Math.round(areaSf(state.polys[i].pts)).toLocaleString() + ' sf';
   const sig = L.join(',') + '|' + L.map(i=>state.polys[i].label || '').join('|');
   if(sig === bldgSig || box.contains(document.activeElement)){   // only the areas change: don't rebuild under her typing
