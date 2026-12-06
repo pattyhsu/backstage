@@ -96,22 +96,42 @@ body { overflow:hidden; height:100vh; }
 .sp-areas span{ color:var(--text-4); }
 .sp-areas b{ font-family:var(--mono); font-weight:500; text-align:right; }
 .sp-pre{ white-space:pre-wrap; font-family:var(--mono); font-size:12px; background:var(--bg-inset); padding:10px; border-radius:var(--radius); max-height:260px; overflow:auto; }
-/* editor */
-.ed{ display:grid; grid-template-columns:200px minmax(0,1fr); gap:14px; align-items:start; }
-.ed-rail{ display:flex; flex-direction:column; gap:10px; position:sticky; top:0; }
-.legend{ display:flex; flex-direction:column; gap:5px; }
-.sw{ display:flex; align-items:center; gap:8px; width:100%; padding:7px 9px; border:1.5px solid var(--border); border-radius:8px; background:var(--bg); text-align:left; font:inherit; font-size:13px; cursor:pointer; }
-.sw i{ width:16px; height:16px; border-radius:4px; flex-shrink:0; }
+/* editor: one left panel (tools, what you're drawing, what to do now, notes, Make the PDF) | photo | live plan */
+.ed{ display:grid; grid-template-columns:240px auto; gap:16px; align-items:start; justify-content:start; }
+.ed.has-plan{ grid-template-columns:240px auto minmax(0,1fr); }
+.ed-rail{ display:flex; flex-direction:column; gap:12px; border:1px solid var(--border); border-radius:var(--radius); background:var(--bg); padding:10px; box-sizing:border-box; overflow-y:auto; }
+.rail-top, .rail-bot{ display:flex; flex-direction:column; gap:10px; }
+.rail-bot{ flex:1 0 auto; }
+.rail-lb{ font-size:11px; color:var(--text-4); margin-bottom:-5px; }
+.tools{ display:flex; gap:5px; }
+.tool{ flex:1; padding:6px 4px; border:1.5px solid var(--border); border-radius:8px; background:var(--bg); font:inherit; font-size:12.5px; cursor:pointer; }
+.tool[aria-pressed="true"]{ border-color:var(--text); background:var(--bg-alt); font-weight:600; }
+.tool.undo{ flex:0 0 32px; display:grid; place-items:center; color:var(--text-2); }
+.legend{ display:grid; grid-template-columns:1fr 1fr; gap:5px; transition:opacity .15s; }
+.legend.dim{ opacity:.45; }
+.sw{ display:flex; align-items:center; gap:6px; min-width:0; padding:6px 7px; border:1.5px solid var(--border); border-radius:8px; background:var(--bg); text-align:left; font:inherit; font-size:12px; cursor:pointer; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.sw i{ width:13px; height:13px; border-radius:3px; flex-shrink:0; box-sizing:border-box; }
 .sw i.patio{ background:repeating-linear-gradient(45deg,var(--patio) 0 3px,transparent 3px 6px); border:2px dashed var(--house); }
 .sw[aria-pressed="true"]{ border-color:var(--text); background:var(--bg-alt); font-weight:600; }
-.tools{ display:grid; grid-template-columns:1fr 1fr; gap:5px; }
-.tool{ padding:7px 4px; border:1.5px solid var(--border); border-radius:8px; background:var(--bg); font:inherit; font-size:12.5px; cursor:pointer; }
-.tool[aria-pressed="true"]{ border-color:var(--text); background:var(--bg-alt); font-weight:600; }
-.zoom{ display:flex; align-items:center; gap:6px; }
-.zoom button{ width:30px; height:30px; border:1.5px solid var(--border); border-radius:8px; background:var(--bg); cursor:pointer; }
-.zoom .undo{ margin-left:auto; display:grid; place-items:center; color:var(--text-2); }
-.zoom span{ font-family:var(--mono); font-size:12px; min-width:30px; text-align:center; }
-.check{ display:flex; gap:7px; align-items:center; font-size:12.5px; color:var(--text-3); }
+.ctx{ background:var(--bg-alt); border-radius:var(--radius); padding:9px 10px; display:flex; flex-direction:column; gap:7px; font-size:12.5px; line-height:1.45; }
+.ctx b{ font-weight:600; color:var(--text); }
+.ctx-btns{ display:flex; flex-wrap:wrap; gap:5px; }
+.ctx-btns .btn-sm{ padding:4px 9px; }
+#penBtns{ flex-wrap:nowrap; } #penBtns .btn{ flex:1 1 auto; padding:4px 6px; justify-content:center; }
+#penPanel{ display:flex; flex-direction:column; gap:2px; }
+.ctx input{ border:1px solid var(--border); border-radius:6px; padding:5px 8px; font-family:var(--mono); width:100px; }
+.ed-status{ font-size:12.5px; color:var(--text-3); }
+.ed-status.ok{ color:var(--green); } .ed-status.bad{ color:var(--red); }
+#note{ width:100%; box-sizing:border-box; border:1px solid var(--border); border-radius:var(--radius); padding:7px 8px; font:inherit; font-size:12.5px; min-height:52px; resize:vertical; }
+.rail-ft{ margin-top:auto; display:flex; flex-direction:column; gap:6px; }
+.rail-mini{ display:flex; justify-content:space-between; align-items:center; }
+.linkish{ border:0; background:none; padding:0; font:inherit; font-size:12px; color:var(--text-3); text-decoration:underline; text-underline-offset:2px; cursor:pointer; }
+#send{ width:100%; justify-content:center; }
+.check{ display:flex; gap:6px; align-items:center; font-size:12px; color:var(--text-3); }
+.vp-wrap{ position:relative; min-width:0; }
+.zoom{ position:absolute; top:8px; right:8px; display:flex; align-items:center; background:var(--bg); border:1px solid var(--border); border-radius:8px; box-shadow:0 1px 3px rgba(0,0,0,.25); }
+.zoom button{ width:28px; height:28px; border:0; background:none; cursor:pointer; font-size:15px; }
+.zoom span{ font-family:var(--mono); font-size:11.5px; min-width:26px; text-align:center; color:var(--text-3); }
 .viewport{ position:relative; overflow:auto; border-radius:var(--radius); border:1px solid var(--border); background:#111; height:calc(100vh - 250px); min-height:320px; }
 .stage{ position:relative; margin:0 auto; }
 .stage canvas,.stage svg{ position:absolute; inset:0; width:100%; height:100%; }
@@ -119,44 +139,19 @@ body { overflow:hidden; height:100vh; }
 .stage.paint{ touch-action:none; cursor:crosshair; }
 .stage.move{ touch-action:pan-x pan-y; cursor:grab; }
 .ed-main{ display:contents; }
-.ed-side{ min-width:0; display:flex; flex-direction:column; }
-@media (min-width: 821px){
-  .ed{ justify-content:start; gap:16px; }
-  .ed-rail{ overflow-y:auto; position:static; }
-  .ed-rail .sp-hint{ display:none; }
-  .sw{ padding:6px 9px; }
-  .tools{ grid-template-columns:1fr 1fr 1fr; }
-}
-/* wide screens: tools | controls | photo | plan - the step-by-step hints sit right next to
-   the tools that change them, and the plan sits beside the photo it is drawn from */
-@media (min-width: 821px){
-  .ed{ grid-template-columns:190px 300px auto; }
-  .ed > .ed-rail{ grid-column:1; grid-row:1; }
-  .ed .ed-side{ grid-column:2; grid-row:1; }
-  .ed .viewport{ grid-column:3; grid-row:1; }
-  .ed.has-plan{ grid-template-columns:190px 300px auto minmax(0,1fr); }
-  .ed.has-plan .ed-plan{ grid-column:4; grid-row:1; }
-}
+.ed > .ed-rail{ grid-column:1; grid-row:1; }
+.ed .vp-wrap{ grid-column:2; grid-row:1; }
+.ed.has-plan .ed-plan{ grid-column:3; grid-row:1; }
 .ed-plan{ min-width:0; display:flex; flex-direction:column; gap:8px; border:1px solid var(--border); border-radius:var(--radius); background:var(--bg); padding:10px 12px; box-sizing:border-box; }
 .ed-plan-h{ display:flex; align-items:baseline; gap:10px; font-size:13px; }
 .ed-plan-h span{ color:var(--text-4); font-size:12px; }
 .ed-plan svg{ flex:1 1 auto; min-height:0; width:100%; }
 .ed-plan .sp-areas{ margin:0; }
-.ed-side .panel{ margin-top:0; margin-bottom:8px; }
-.bl-panel{ margin-bottom:8px; border:1px solid var(--border); border-radius:var(--radius); padding:8px 10px; font-size:13px; display:flex; flex-direction:column; gap:6px; }
-.bl-row{ display:flex; align-items:center; gap:8px; }
-.bl-row i{ flex:0 0 20px; height:20px; border-radius:50%; background:var(--house); color:#fff; font-style:normal; font-weight:600; font-size:12px; display:grid; place-items:center; }
-.bl-row span{ color:var(--text-4); font-size:12px; white-space:nowrap; }
-.bl-row input{ flex:1; min-width:0; border:1px solid var(--border); border-radius:6px; padding:5px 8px; font:inherit; font-size:13px; }
-.ed-side .panel > span{ flex:1 1 100%; }
-.ed-side .ed-bar{ margin-top:8px; }
-.ed-side #send{ margin-left:auto; }
-.panel{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:8px; font-size:13px; }
-.panel > span{ flex:1; min-width:150px; color:var(--text-3); }
-.panel input{ border:1px solid var(--border); border-radius:6px; padding:5px 8px; font-family:var(--mono); width:100px; }
-.ed-bar{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:10px; }
-.ed-status{ flex:1; min-width:180px; font-size:13px; color:var(--text-3); }
-.ed-status.ok{ color:var(--green); } .ed-status.bad{ color:var(--red); }
+.bl-panel{ border:1px solid var(--border); border-radius:var(--radius); padding:8px; font-size:12.5px; display:flex; flex-direction:column; gap:6px; }
+.bl-row{ display:flex; align-items:center; gap:6px; }
+.bl-row i{ flex:0 0 18px; height:18px; border-radius:50%; background:var(--house); color:#fff; font-style:normal; font-weight:600; font-size:11px; display:grid; place-items:center; }
+.bl-row span{ color:var(--text-4); font-size:11.5px; white-space:nowrap; }
+.bl-row input{ flex:1; min-width:0; border:1px solid var(--border); border-radius:6px; padding:4px 7px; font:inherit; font-size:12.5px; }
 [hidden]{ display:none !important; }
 .sp-back{ display:none; margin:0; align-self:center; }
 .sp-sub{ display:flex; flex-wrap:wrap; align-items:center; gap:6px 14px; margin:0 0 12px; }
@@ -177,15 +172,13 @@ body { overflow:hidden; height:100vh; }
   .sp-work:not(.job-open) .sp-right{ display:none; }
   .sp-right{ padding:12px 14px 24px; }
   .sp-back{ display:inline-flex; }
+  /* phones: tools and the hint above the photo, notes and Make the PDF below it */
   .ed{ grid-template-columns:minmax(0,1fr); gap:8px; }
-  .ed-rail{ position:static; gap:6px; }
-  .legend{ flex-direction:row; flex-wrap:wrap; }
-  .sw{ width:auto; flex:1 1 auto; padding:6px 8px; font-size:12.5px; }
-  .tools{ grid-template-columns:repeat(3,1fr); }
-  .ed-rail .sp-hint{ display:none; }
+  .ed-rail{ display:contents; }
+  .rail-top{ order:1; } .ed .vp-wrap{ order:2; grid-column:auto; grid-row:auto; } .rail-bot{ order:3; }
+  .ed > .ed-rail{ grid-column:auto; grid-row:auto; }
+  .legend{ grid-template-columns:repeat(3,minmax(0,1fr)); }
   .viewport{ height:62vh; }
-  .ed-side{ margin-top:8px; }
-  .ed-rail{ max-height:none !important; }
   .ed-plan{ display:none !important; }
   .sp-areas{ grid-template-columns:auto auto; }
 }
@@ -238,25 +231,64 @@ body { overflow:hidden; height:100vh; }
         <div id="vEdit" hidden>
           <div class="ed">
             <div class="ed-rail">
-              <div class="legend" id="legend">
-                <button class="sw" data-kind="house" aria-pressed="true"><i style="background:var(--house)"></i>House / garage</button>
-                <button class="sw" data-kind="patio" aria-pressed="false"><i class="patio"></i>Covered patio</button>
-                <button class="sw" data-kind="concrete" aria-pressed="false"><i style="background:var(--concrete)"></i>Concrete</button>
-                <button class="sw" data-kind="landscape" aria-pressed="false"><i style="background:var(--landscape)"></i>Landscape</button>
-                <button class="sw" data-kind="sidewalk" aria-pressed="false"><i style="background:var(--sidewalk)"></i>Sidewalk</button>
-                <button class="sw" data-kind="curb" aria-pressed="false"><i style="height:4px;border-radius:2px;background:var(--curb)"></i>Curb (a line)</button>
-              </div>
+              <div class="rail-top">
               <div class="tools" id="tools">
                 <button class="tool" data-tool="draw" aria-pressed="true">Draw</button>
                 <button class="tool" data-tool="erase" aria-pressed="false">Erase</button>
                 <button class="tool" data-tool="lot" aria-pressed="false">Lot line</button>
+                <button id="undo" class="tool undo" title="Undo (⌘Z)" aria-label="Undo"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
               </div>
-              <div class="zoom"><button id="zOut" aria-label="Zoom out">−</button><span id="zLvl">1×</span><button id="zIn" aria-label="Zoom in">+</button><button id="undo" class="undo" title="Undo (⌘Z)" aria-label="Undo"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button></div>
-              <label class="check"><input type="checkbox" id="snap" checked> Snap edges square</label>
-              <p class="sp-hint" style="margin:0"><b>Draw</b>: tap corners, tap the first again to close. Tap an outline to add a corner; drag a corner or a wall to move it. <b>Erase</b>: tap a shape. Blank inside the lot = landscape.</p>
-              <button class="btn btn-sm" id="restart">Start over from the first draft</button>
+              <div class="rail-lb">Drawing</div>
+              <div class="legend" id="legend">
+                <button class="sw" data-kind="house" aria-pressed="true" title="House / garage"><i style="background:var(--house)"></i>House</button>
+                <button class="sw" data-kind="patio" aria-pressed="false" title="Covered patio"><i class="patio"></i>Patio</button>
+                <button class="sw" data-kind="concrete" aria-pressed="false"><i style="background:var(--concrete)"></i>Concrete</button>
+                <button class="sw" data-kind="landscape" aria-pressed="false"><i style="background:var(--landscape)"></i>Landscape</button>
+                <button class="sw" data-kind="sidewalk" aria-pressed="false"><i style="background:var(--sidewalk)"></i>Sidewalk</button>
+                <button class="sw" data-kind="curb" aria-pressed="false"><i style="height:4px;border-radius:2px;background:var(--curb)"></i>Curb</button>
+              </div>
+              <div class="ctx">
+                <div id="penPanel" class="ctx-part" hidden>
+                  <b id="penInfo"></b><span id="penHint" class="ed-status"></span>
+                </div>
+                <b id="lotInfo" class="ctx-part"></b>
+                <div id="dimPanel" class="ctx-part" hidden>
+                  <span id="dimInfo"></span>
+                  <input id="dimText" placeholder="5'-0&quot;" hidden aria-label="Taped length">
+                  <div class="ctx-btns"><button class="btn btn-sm" id="dimCancel">Cancel</button><button class="btn btn-sm btn-primary" id="dimAdd" hidden>Add</button></div>
+                </div>
+                <span class="ed-status" id="status"></span>
+                <div class="ctx-btns" id="penBtns" hidden>
+                  <button class="btn btn-sm" id="penUndo">Remove last</button>
+                  <button class="btn btn-sm" id="penCancel">Cancel</button>
+                  <button class="btn btn-sm btn-primary" id="penDone" disabled>Done</button>
+                </div>
+                <div class="ctx-btns" id="lotPanel" hidden>
+                  <button class="btn btn-sm" data-nudge="-1,0" aria-label="Move the lot line left 3 inches">←</button>
+                  <button class="btn btn-sm" data-nudge="1,0" aria-label="Move the lot line right 3 inches">→</button>
+                  <button class="btn btn-sm" data-nudge="0,-1" aria-label="Move the lot line up 3 inches">↑</button>
+                  <button class="btn btn-sm" data-nudge="0,1" aria-label="Move the lot line down 3 inches">↓</button>
+                  <button class="btn btn-sm" id="lotReset">Put it back</button>
+                </div>
+              </div>
+              </div>
+              <div class="rail-bot">
+              <div class="bl-panel" id="bldgPanel" hidden>
+                <b>Buildings</b>
+                <div id="bldgRows"></div>
+                <datalist id="bldgNames"><option value="Detached garage"><option value="Accessory structure"><option value="ADU"><option value="Shed"><option value="Workshop"><option value="Pool house"></datalist>
+                <datalist id="houseNames"><option value="SFD"><option value="Main house"><option value="Duplex"><option value="Triplex"></datalist>
+              </div>
+              <textarea id="note" placeholder="Notes (optional)"></textarea>
+              <div class="rail-ft">
+                <div class="rail-mini"><label class="check"><input type="checkbox" id="snap" checked> Snap square</label><button class="linkish" id="restart" title="Start over from the first draft">Start over</button></div>
+                <span class="sp-hint" id="saved" style="margin:0"></span>
+                <button class="btn btn-primary" id="send" disabled>Make the PDF</button>
+              </div>
+              </div>
             </div>
             <div class="ed-main">
+              <div class="vp-wrap">
               <div class="viewport" id="viewport">
                 <div class="stage paint" id="stage">
                   <img id="photo" alt="Aerial photo of the lot" draggable="false" crossorigin="anonymous">
@@ -265,39 +297,7 @@ body { overflow:hidden; height:100vh; }
                   <svg id="vec" preserveAspectRatio="none"></svg>
                 </div>
               </div>
-              <div class="ed-side">
-              <div class="panel" id="penPanel">
-                <span id="penInfo">Tap the corners.</span>
-                <button class="btn btn-sm" id="penUndo">Remove last corner</button>
-                <button class="btn btn-sm" id="penCancel">Cancel</button>
-                <button class="btn btn-sm btn-primary" id="penDone" disabled>Done</button>
-              </div>
-              <div class="panel" id="lotPanel" hidden>
-                <span id="lotInfo"></span>
-                <button class="btn btn-sm" data-nudge="-1,0" aria-label="Move the lot line left 3 inches">←</button>
-                <button class="btn btn-sm" data-nudge="1,0" aria-label="Move the lot line right 3 inches">→</button>
-                <button class="btn btn-sm" data-nudge="0,-1" aria-label="Move the lot line up 3 inches">↑</button>
-                <button class="btn btn-sm" data-nudge="0,1" aria-label="Move the lot line down 3 inches">↓</button>
-                <button class="btn btn-sm" id="lotReset">Put it back</button>
-              </div>
-              <div class="panel" id="dimPanel" hidden>
-                <span id="dimInfo">Tap the first point.</span>
-                <input id="dimText" placeholder="5'-0&quot;" hidden aria-label="Taped length">
-                <button class="btn btn-sm" id="dimCancel">Cancel</button>
-                <button class="btn btn-sm btn-primary" id="dimAdd" hidden>Add</button>
-              </div>
-              <div class="bl-panel" id="bldgPanel" hidden>
-                <b>Buildings</b>
-                <div id="bldgRows"></div>
-                <datalist id="bldgNames"><option value="Detached garage"><option value="Accessory structure"><option value="ADU"><option value="Shed"><option value="Workshop"><option value="Pool house"></datalist>
-                <datalist id="houseNames"><option value="SFD"><option value="Main house"><option value="Duplex"><option value="Triplex"></datalist>
-              </div>
-              <textarea id="note" placeholder="Notes for this drawing (optional)" style="width:100%;box-sizing:border-box;margin-top:8px;border:1px solid var(--border);border-radius:var(--radius);padding:8px;font:inherit;min-height:44px"></textarea>
-              <div class="ed-bar">
-                <span class="ed-status" id="status"></span>
-                <span class="sp-hint" id="saved" style="margin:0"></span>
-                <button class="btn btn-primary" id="send" disabled>Make the PDF</button>
-              </div>
+              <div class="zoom"><button id="zOut" aria-label="Zoom out">−</button><span id="zLvl">1×</span><button id="zIn" aria-label="Zoom in">+</button></div>
               </div>
             </div>
             <div class="ed-plan" id="planBox" hidden>
@@ -836,15 +836,15 @@ function drawPlan(){
 const ZOOMS = [1, 1.5, 2, 3, 4];
 function setZoom(z){
   zoom = z; const vp = $('viewport');
-  if(matchMedia('(min-width: 821px)').matches){            // the photo box hugs the photo; the side column takes the rest
+  if(matchMedia('(min-width: 821px)').matches){            // the photo box hugs the photo; the plan takes what's left
     const h = Math.max(320, innerHeight - vp.getBoundingClientRect().top - 28);   // down to the window's bottom
-    vp.style.height = h + 'px'; document.querySelector('.ed-rail').style.maxHeight = h + 'px';
-    const ed = document.querySelector('.ed'), avail = ed.clientWidth - 190 - 300 - 32;
+    vp.style.height = h + 'px'; const rail = document.querySelector('.ed-rail'); rail.style.height = h + 'px';
+    const ed = document.querySelector('.ed'), avail = ed.clientWidth - rail.offsetWidth - 16;
     const pw = Math.max(240, Math.min(avail, z > 1 ? avail : Math.round(vp.clientHeight * W / H) + 2));
     vp.style.width = pw + 'px';
     const spare = avail - pw - 16, plan = z === 1 && spare >= 240;   // room left over: show the plan beside the controls
     ed.classList.toggle('has-plan', plan); $('planBox').hidden = !plan; $('planBox').style.height = h + 'px';
-  } else { vp.style.width = ''; vp.style.height = ''; document.querySelector('.ed').classList.remove('has-plan'); $('planBox').hidden = true; }
+  } else { vp.style.width = ''; vp.style.height = ''; document.querySelector('.ed-rail').style.height = ''; document.querySelector('.ed').classList.remove('has-plan'); $('planBox').hidden = true; }
   const fitW = Math.min(vp.clientWidth, vp.clientHeight * W / H);
   $('stage').style.width = (fitW*z)+'px';
   $('zLvl').textContent = z+'×'; drawVec();
@@ -858,7 +858,7 @@ const HINT = {
   erase: () => 'Tap a shape to delete it.',
   measure: () => 'Tap two points, then type the taped length.',
   move: () => 'Drag to scroll the photo.',
-  lot: () => 'Drag anywhere on the photo to slide the lot line onto the fences. Your shapes stay where they are.',
+  lot: () => 'Drag the photo, or nudge 3 inches at a time, until the yellow line sits on the fences. Your shapes stay put.',
 };
 $('legend').addEventListener('click', e=>{
   const b = e.target.closest('[data-kind]'); if(!b) return; kind = b.dataset.kind;
@@ -870,7 +870,8 @@ function setTool(t){
   tool = t; pen = []; dim = []; ghost = null;
   document.querySelectorAll('.tool').forEach(x=>x.setAttribute('aria-pressed', x.dataset.tool===t));
   $('stage').className = 'stage ' + (t==='move' ? 'move' : 'paint');
-  $('penPanel').hidden = t!=='draw'; $('dimPanel').hidden = t!=='measure'; $('lotPanel').hidden = t!=='lot'; updLot();
+  $('dimPanel').hidden = t!=='measure'; $('lotPanel').hidden = $('lotInfo').hidden = t!=='lot'; updLot();
+  $('legend').classList.toggle('dim', t!=='draw');
   showCuts(); resetDimPanel(); updPen(); drawVec(); if(meta) status(HINT[t]());
 }
 function showCuts(){ $('cCuts').hidden = true; }
@@ -977,10 +978,12 @@ function brush(p){
 }
 function updPen(){
   const need = isLine(kind) ? 2 : 3;
-  $('penInfo').textContent = isLine(kind) && pen.length ? `curb line: ${pen.length} point${pen.length>1?'s':''}` + (pen.length>=2 ? ' · keep tapping along the curb, then Done' : '')
-                         : pen.length ? `${KINDS[kind]}: ${pen.length} corner${pen.length>1?'s':''}` + (pen.length>=3 ? ' · tap the first corner or Done' : '')
-                                        : '';
-  $('penPanel').hidden = tool!=='draw' || !pen.length;      // only while tracing a shape
+  const nm = KINDS[kind].replace(/^./, c=>c.toUpperCase());
+  $('penInfo').textContent = !pen.length ? '' : isLine(kind) ? `${nm} · ${pen.length} point${pen.length>1?'s':''}`
+                                                             : `${nm} · ${pen.length} corner${pen.length>1?'s':''}`;
+  $('penPanel').hidden = $('penBtns').hidden = tool!=='draw' || !pen.length;      // only while tracing a shape
+  $('penHint').textContent = isLine(kind) ? 'Keep tapping along the curb, then Done.' : 'Tap the first corner again (or Done) to close it.';
+  $('status').hidden = !$('penPanel').hidden;                                      // the short tracing hint stands in for it
   $('penDone').disabled = pen.length < need; $('penUndo').disabled = !pen.length; $('penCancel').disabled = !pen.length;
 }
 function closePen(){
@@ -1012,8 +1015,7 @@ function updLot(){
   if(!meta) return; const t = state.lotShift, f = meta.px_per_ft, ew = t[0]/f, ns = -t[1]/f;
   const dir = (v, pos, neg) => Math.abs(v) < 0.04 ? '' : `${ftIn(Math.abs(v))} ${v > 0 ? pos : neg}`;
   const mv = [dir(ew, 'right', 'left'), dir(ns, 'up', 'down')].filter(Boolean).join(' and ');
-  $('lotInfo').textContent = 'Lot line: drag the photo, or nudge 3 inches at a time, until the yellow line sits on the fences where they meet the ground. ' +
-    (mv ? `Moved ${mv}.` : 'Not moved.');
+  $('lotInfo').textContent = mv ? `Lot line moved ${mv}` : 'Lot line not moved';
   $('lotReset').disabled = !mv;
 }
 $('lotPanel').addEventListener('click', e=>{ const b = e.target.closest('[data-nudge]'); if(!b || !meta) return;
