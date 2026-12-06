@@ -854,7 +854,7 @@ $('zOut').onclick = ()=>{ const i=ZOOMS.indexOf(zoom); if(i>0) setZoom(ZOOMS[i-1
 addEventListener('resize', ()=> meta && !$('vEdit').hidden && setZoom(zoom));
 
 const HINT = {
-  draw: () => isLine(kind) ? 'Tap along the curb (the edge of the road), then press Done.' : `Tap the corners of the ${KINDS[kind]}. Tap the first corner again to close it.`,
+  draw: () => isLine(kind) ? 'Tap along the curb (the edge of the road), then press Done.' : `Tap corners to draw ${KINDS[kind]}; tap the first again to close. Tap an outline to add a corner; drag a corner or wall to adjust.`,
   erase: () => 'Tap a shape to delete it.',
   measure: () => 'Tap two points, then type the taped length.',
   move: () => 'Drag to scroll the photo.',
@@ -979,7 +979,8 @@ function updPen(){
   const need = isLine(kind) ? 2 : 3;
   $('penInfo').textContent = isLine(kind) && pen.length ? `curb line: ${pen.length} point${pen.length>1?'s':''}` + (pen.length>=2 ? ' · keep tapping along the curb, then Done' : '')
                          : pen.length ? `${KINDS[kind]}: ${pen.length} corner${pen.length>1?'s':''}` + (pen.length>=3 ? ' · tap the first corner or Done' : '')
-                                        : `Drawing: ${KINDS[kind]}. Tap a corner to start a new one. Tap a ${KINDS[kind]} outline to add a corner there. Drag a wall to slide just that piece in or out (square steps). Drag a corner to move it; drop it onto the next one to remove it.`;
+                                        : '';
+  $('penPanel').hidden = tool!=='draw' || !pen.length;      // only while tracing a shape
   $('penDone').disabled = pen.length < need; $('penUndo').disabled = !pen.length; $('penCancel').disabled = !pen.length;
 }
 function closePen(){
