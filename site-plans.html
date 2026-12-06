@@ -291,8 +291,6 @@ body { overflow:hidden; height:100vh; }
                 <datalist id="bldgNames"><option value="Detached garage"><option value="Accessory structure"><option value="ADU"><option value="Shed"><option value="Workshop"><option value="Pool house"></datalist>
                 <datalist id="houseNames"><option value="SFD"><option value="Main house"><option value="Duplex"><option value="Triplex"></datalist>
               </div>
-              <label class="check" style="margin-bottom:8px">House is
-                <select id="edStories"><option value="">(leave off the PDF)</option><option value="1">1 story</option><option value="2">2 stories</option></select></label>
               <textarea id="note" placeholder="Notes for this drawing (optional)" style="width:100%;box-sizing:border-box;margin-top:8px;border:1px solid var(--border);border-radius:var(--radius);padding:8px;font:inherit;min-height:44px"></textarea>
               <div class="ed-bar">
                 <button class="btn" id="undo">Undo</button>
@@ -559,7 +557,7 @@ async function open(r){
   const draft = pickd && pickd === local ? local.state : null;
   state = normal(pickd ? pickd.state : (r.prefill || {}));
   $('saved').textContent = pickd && pickd.savedAt ? 'Saved ' + fmtTime(pickd.savedAt) : '';
-  $('note').value = state.note || ''; $('edStories').value = r.stories || '';
+  $('note').value = state.note || '';
   repaintAll(); setZoom(1); setTool('draw');
   $('send').disabled = false;
   status(!pickd ? 'First draft: house from the county roof outline, concrete from the photo. Fix anything wrong, then Make the PDF.'
@@ -877,8 +875,6 @@ function setTool(t){
 }
 function showCuts(){ $('cCuts').hidden = true; }
 $('note').addEventListener('input', ()=>{ state.note = $('note').value; saveDraft(); });
-$('edStories').onchange = ()=>{ if(row) sb.from('site_plan_jobs').update({ stories: $('edStories').value ? +$('edStories').value : null })
-  .eq('id', row.id).eq('status', 'markup').then(({error})=>{ if(!error) row.stories = $('edStories').value ? +$('edStories').value : null; }); };
 
 const stage = $('stage');
 function toPx(e){ const r = stage.getBoundingClientRect(); return [ (e.clientX-r.left)/r.width*W, (e.clientY-r.top)/r.height*H ]; }
@@ -1070,7 +1066,7 @@ $('send').onclick = async ()=>{
                    lot_shift_ft: [ +(t[0]/meta.px_per_ft).toFixed(3), +(-t[1]/meta.px_per_ft).toFixed(3) ] },
   };
   $('send').disabled = true; status('Sending to the Mac mini…'); clearTimeout(saveT);
-  const r = await setStatus({ markup: body, stories: $('edStories').value ? +$('edStories').value : null, status: 'sent' });
+  const r = await setStatus({ markup: body, status: 'sent' });
   $('send').disabled = false;
   if(r){ try{ localStorage.removeItem(draftKey); }catch(e){} row = null; meta = null; }
   else status('Not sent. Check the connection and press Make the PDF again.', 'bad');
