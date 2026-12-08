@@ -416,6 +416,7 @@ $('gen').addEventListener('click', async ()=>{
     .insert({ address: picked.address, lat: picked.lat, lon: picked.lon, notes: $('newNotes').value.trim() || null })
     .select().single();
   if(error){ alert('Could not start it: ' + error.message); $('gen').disabled = false; return; }
+  wakeWorker();
   $('addr').value = ''; $('newNotes').value = ''; $('picked').hidden = true; picked = null;
   await loadJobs(); openJob(data.id);
 });
@@ -447,7 +448,17 @@ async function openJob(id){
 async function setStatus(fields){
   const { data, error } = await sb.from('site_plan_jobs').update(fields).eq('id', current.id).select().single();
   if(error){ alert(error.message); return null; }
+  if(['queued','sent','approved'].includes(fields.status)) wakeWorker();
   current = data; await render(data); loadJobs(); return data;
+}
+// The Mac mini worker no longer checks the table every 15 s (2026-12-08, Supabase Disk IO): it waits for this
+// wake (recompute server -> localhost datagram) and otherwise checks only every 10 min. A failed wake is just a delay.
+async function wakeWorker(){
+  try{
+    const token = (await sb.auth.getSession())?.data?.session?.access_token;
+    if(!token) return;
+    await fetch('https://recompute.dottyhomes.com/wake/site-plans', {method:'POST', headers:{'Authorization':'Bearer '+token}});
+  }catch(e){ console.warn('[site-plans] wake failed; the worker\'s 10-min check will pick the job up', e); }
 }
 
 async function render(row){
